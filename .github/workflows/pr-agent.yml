@@ -40,7 +40,8 @@ jobs:
           OPENAI.KEY: ${{ secrets.SCALEWAY_API_KEY }}
           OPENAI.API_BASE: ${{ secrets.SCALEWAY_API_BASE }}
           CONFIG.MODEL: openai/glm-5.3
-          CONFIG.FALLBACK_MODELS: "[]"
+          # same model once more: a retry fixes the occasional answer the YAML parser rejects
+          CONFIG.FALLBACK_MODELS: '["openai/glm-5.3"]'
           CONFIG.CUSTOM_MODEL_MAX_TOKENS: "200000"
           CONFIG.ADDITIONAL_REASONING_EFFORT_MODELS: '["glm-5.3"]'
           CONFIG.REASONING_EFFORT: low
