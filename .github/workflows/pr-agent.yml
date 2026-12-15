@@ -26,11 +26,11 @@ jobs:
       # without the base URL pr-agent falls back to OpenAI and sends our Scaleway key there
       - name: Check Scaleway config
         env:
-          API_BASE: ${{ vars.SCALEWAY_API_BASE }}
+          API_BASE: ${{ secrets.SCALEWAY_API_BASE }}
         run: |
           case "$API_BASE" in
             https://api.scaleway.ai/*) ;;
-            *) echo "::error::Repo variable SCALEWAY_API_BASE is missing or not a Scaleway URL"; exit 1 ;;
+            *) echo "::error::Repo secret SCALEWAY_API_BASE is missing or not a Scaleway URL"; exit 1 ;;
           esac
       - name: PR Agent
         # TODO: pin to a release tag or commit SHA; @main runs whatever is pushed there, with our secrets
@@ -38,7 +38,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OPENAI.KEY: ${{ secrets.SCALEWAY_API_KEY }}
-          OPENAI.API_BASE: ${{ vars.SCALEWAY_API_BASE }}
+          OPENAI.API_BASE: ${{ secrets.SCALEWAY_API_BASE }}
           CONFIG.MODEL: openai/glm-5.3
           CONFIG.FALLBACK_MODELS: "[]"
           CONFIG.CUSTOM_MODEL_MAX_TOKENS: "200000"
