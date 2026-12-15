@@ -23,6 +23,15 @@ jobs:
       issues: write
       pull-requests: write
     steps:
+      # without the base URL pr-agent falls back to OpenAI and sends our Scaleway key there
+      - name: Check Scaleway config
+        env:
+          API_BASE: ${{ vars.SCALEWAY_API_BASE }}
+        run: |
+          case "$API_BASE" in
+            https://api.scaleway.ai/*) ;;
+            *) echo "::error::Repo variable SCALEWAY_API_BASE is missing or not a Scaleway URL"; exit 1 ;;
+          esac
       - name: PR Agent
         # TODO: pin to a release tag or commit SHA; @main runs whatever is pushed there, with our secrets
         uses: the-pr-agent/pr-agent@main
