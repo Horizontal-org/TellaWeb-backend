@@ -33,8 +33,8 @@ jobs:
             *) echo "::error::Repo secret SCALEWAY_API_BASE is missing or not a Scaleway URL"; exit 1 ;;
           esac
       - name: PR Agent
-        # TODO: pin to a release tag or commit SHA; @main runs whatever is pushed there, with our secrets
-        uses: the-pr-agent/pr-agent@main
+        # pinned: @main would run whatever is pushed there, with our secrets; bump deliberately after testing
+        uses: the-pr-agent/pr-agent@e34269a5faca6de7c5ef29b0a8eee417ee3019d0 # v0.51.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OPENAI.KEY: ${{ secrets.SCALEWAY_API_KEY }}

@@ -19,3 +19,5 @@ enable_review_labels_effort = false
 inline_key_issues = true
 enable_review_labels_security = false
 publish_review_failure_comment = false
+# pattern-based "Risk checks" row (v0.51+): flags package.json, migrations and words like refresh_token as risky
+enable_risk_checks = false
