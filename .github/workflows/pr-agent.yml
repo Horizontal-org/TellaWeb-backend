@@ -1,0 +1,45 @@
+name: PR Agent
+
+# Runs only when someone comments "/review" on a PR: no automatic reviews, so no spend on every push.
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  review:
+    # public repo: only people with write-level association may trigger it, or anyone could spend our credits
+    if: >-
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/review') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+      github.event.sender.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pr-agent-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: PR Agent
+        # TODO: pin to a release tag or commit SHA; @main runs whatever is pushed there, with our secrets
+        uses: the-pr-agent/pr-agent@main
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENAI.KEY: ${{ secrets.SCALEWAY_API_KEY }}
+          OPENAI.API_BASE: ${{ vars.SCALEWAY_API_BASE }}
+          CONFIG.MODEL: openai/glm-5.3
+          CONFIG.FALLBACK_MODELS: "[]"
+          CONFIG.CUSTOM_MODEL_MAX_TOKENS: "200000"
+          CONFIG.ADDITIONAL_REASONING_EFFORT_MODELS: '["glm-5.3"]'
+          CONFIG.REASONING_EFFORT: low
+          CONFIG.MAX_MODEL_TOKENS: "64000"
+          CONFIG.MAX_OUTPUT_TOKENS: "16384"
+          CONFIG.AI_TIMEOUT: "600"
+          CONFIG.RETRY_SAME_MODEL_ON_TIMEOUT: "false"
+          # never review automatically, even if pull_request events are added later
+          GITHUB_ACTION_CONFIG.AUTO_REVIEW: "false"
+          GITHUB_ACTION_CONFIG.AUTO_DESCRIBE: "false"
+          GITHUB_ACTION_CONFIG.AUTO_IMPROVE: "false"

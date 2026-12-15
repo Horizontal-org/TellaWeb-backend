@@ -1,0 +1,21 @@
+[config]
+# more surrounding code per change, so the model guesses less (defaults 5 / 1)
+patch_extra_lines_before = 10  # pr-agent caps this at 10
+patch_extra_lines_after = 5
+
+[pr_reviewer]
+extra_instructions = """
+Answer only two questions about this PR: does it break anything, and does it add a security problem (see the Review focus in AGENTS.md).
+Respect explanatory code comments and AGENTS.md; if you disagree with one, say why.
+Never report a finding you are uncertain about: if you would need to write "uncertain", "might", "if ... elsewhere" or "worth confirming", leave it out.
+"""
+num_max_findings = 5
+# keep only what answers "broken?" and "security?"
+require_security_review = true
+require_estimate_effort_to_review = false
+require_tests_review = false
+require_ticket_analysis_review = false
+enable_review_labels_effort = false
+inline_key_issues = true
+enable_review_labels_security = false
+publish_review_failure_comment = false
